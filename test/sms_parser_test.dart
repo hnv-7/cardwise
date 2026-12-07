@@ -88,6 +88,19 @@ void main() {
       expect(p, isNotNull);
       expect(p!.timestamp, DateTime(2024, 11, 10, 14, 30));
     });
+
+    test('HSBC style with available limit and due', () {
+      final p = parse(
+        'HSBC Credit Card xx4121 used at ZEPTO MARKETPLACE PRIVATE for INR '
+        '285.00 on 06/11/24. Avl limit INR 131691.81; due INR 18308.19. '
+        'Call +914065118002 to report fraud.',
+      );
+      expect(p, isNotNull);
+      expect(p!.amountMinor, 28500);
+      expect(p.availableLimitMinor, 13169181);
+      expect(p.last4, '4121');
+      expect(p.merchant, 'Zepto Marketplace');
+    });
   });
 
   group('refunds', () {
@@ -193,6 +206,34 @@ void main() {
       );
       expect(p, isNotNull);
       expect(p!.timestamp, received);
+    });
+
+    test('rejects card bill payment receipts', () {
+      expect(
+        parse(
+          'Dear Customer, we have received a payment of INR 11130.8 for '
+          'credit card ending 4121 on 08-NOV-24. Thank you for using HSBC '
+          'credit card.',
+        ),
+        isNull,
+      );
+      expect(
+        parse(
+          'Transaction of Rs. 22293.38 for HSBC Credit Card with reference '
+          'no. SB416226091CF596MDD8 is Successful-SBI',
+        ),
+        isNull,
+      );
+    });
+
+    test('rejects transactions that did not go through', () {
+      expect(
+        parse(
+          'Your transaction of INR 470.00 could not be completed as your HSBC '
+          'Credit Card ending XXXXX4121 has not been activated.',
+        ),
+        isNull,
+      );
     });
   });
 

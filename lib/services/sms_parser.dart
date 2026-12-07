@@ -66,6 +66,12 @@ class SmsParser {
     r'\bstatement\b|\bbill\s+(is\s+)?generated\b|\bdue\s+(date|on|by)\b|'
     r'\bminimum\s+(amount\s+)?due\b|\bpayment\s+(of\s+.{0,25})?'
     r'(received|credited|successful)|\bthank\s+you\s+for\s+(your\s+)?payment|'
+    // "we have received a payment of INR 11130.8 for credit card ending 4121"
+    r'\b(received|credited)\s+(a\s+|your\s+)?payment\b|'
+    // A bank paying the card bill: "Transaction of Rs. X for HSBC Credit Card
+    // with reference no. ... is Successful".
+    r'\btransaction\s+of\s+.{0,25}\bfor\s+(\w+\s+){0,2}credit\s*card\b|'
+    r'\bcould\s+not\s+be\s+(completed|processed)\b|\bnot\s+been\s+activated\b|'
     r'\bpre[\s-]?approved\b|\bapply\s+now\b|\boffer\b.*\bvalid\b|'
     r'\bwill\s+be\s+(debited|charged)\b|\bemi\s+conversion\b',
     caseSensitive: false,
